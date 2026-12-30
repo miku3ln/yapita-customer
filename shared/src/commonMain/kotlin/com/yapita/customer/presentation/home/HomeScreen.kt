@@ -1,4 +1,3 @@
-
 package com.yapita.customer.presentation.home
 
 import androidx.compose.foundation.background
@@ -8,7 +7,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 
 import kotlinx.coroutines.flow.collectLatest
@@ -24,7 +22,11 @@ import com.yapita.designsystem.color.BrandColors
 import com.yapita.designsystem.component.navigation.AppFloatingHeader
 import com.yapita.designsystem.component.navigation.AppFloatingSearch
 import com.yapita.designsystem.component.navigation.AppProcessNavigation
+import com.yapita.designsystem.component.input.AppThemeSelector
+
+import com.yapita.designsystem.theme.AppThemeContext
 import com.yapita.designsystem.tokens.AppFloatingTokens
+import com.yapita.designsystem.tokens.AppSpacing
 
 @Composable
 fun HomeScreen() {
@@ -37,10 +39,17 @@ fun HomeScreen() {
 
     val currentProcess = state.activeProcess
 
+    // ==========================================
+    // DESIGN SYSTEM
+    // ==========================================
+
     val colors = MaterialTheme.colorScheme
 
-    val darkTheme =
-        colors.background.luminance() < 0.5f
+    val typography = MaterialTheme.typography
+
+    val tokens = AppFloatingTokens
+
+    val darkTheme = AppThemeContext.isDark
 
     val processColors = currentProcess.colors(
         darkTheme
@@ -50,14 +59,7 @@ fun HomeScreen() {
     // MAP BACKGROUND
     // ==========================================
 
-    val mapBackground = if (darkTheme) {
-
-        AppConfig.mapPlaceholderDarkColor
-
-    } else {
-
-        AppConfig.mapPlaceholderColor
-    }
+    val mapBackground = colors.surfaceVariant
 
     // ==========================================
     // PROCESS NAVIGATION ITEMS
@@ -79,9 +81,6 @@ fun HomeScreen() {
 
         SnackbarHostState()
     }
-
-    // Escuchar eventos globales.
-    // El mensaje nuevo reemplaza al anterior.
 
     LaunchedEffect(Unit) {
 
@@ -115,7 +114,9 @@ fun HomeScreen() {
     Box(
 
         modifier = Modifier
+
             .fillMaxSize()
+
             .background(mapBackground)
 
     ) {
@@ -141,7 +142,7 @@ fun HomeScreen() {
 
                 color = colors.onSurfaceVariant,
 
-                style = MaterialTheme.typography.bodySmall
+                style = typography.bodySmall
             )
         }
 
@@ -159,13 +160,9 @@ fun HomeScreen() {
 
                 .fillMaxWidth()
 
-                .height(
-                    AppFloatingTokens.brandBarHeight
-                )
+                .height(tokens.brandBarHeight)
 
-                .background(
-                    BrandColors.Blue
-                )
+                .background(BrandColors.Blue)
         )
 
         // ======================================
@@ -182,8 +179,8 @@ fun HomeScreen() {
 
                 .padding(
 
-                    top = AppFloatingTokens.brandBarHeight +
-                            AppFloatingTokens.headerTopPadding
+                    top = tokens.brandBarHeight +
+                            tokens.headerTopPadding
                 ),
 
             selectedLanguage = state.language,
@@ -217,6 +214,8 @@ fun HomeScreen() {
 
                     color = colors.primary,
 
+                    style = typography.titleLarge,
+
                     fontWeight = FontWeight.ExtraBold
                 )
             }
@@ -240,22 +239,20 @@ fun HomeScreen() {
 
                 .padding(
 
-                    start =
-                        AppFloatingTokens.bottomNavigationMargin,
+                    start = tokens.bottomNavigationMargin,
 
-                    end =
-                        AppFloatingTokens.bottomNavigationMargin,
+                    end = tokens.bottomNavigationMargin,
 
-                    bottom =
-                        AppFloatingTokens.floatingBottomMargin
+                    bottom = tokens.floatingBottomMargin
                 ),
 
             horizontalAlignment =
                 Alignment.CenterHorizontally,
 
-            verticalArrangement = Arrangement.spacedBy(
-                AppFloatingTokens.floatingControlsSpacing
-            )
+            verticalArrangement =
+                Arrangement.spacedBy(
+                    tokens.floatingControlsSpacing
+                )
 
         ) {
 
@@ -276,7 +273,7 @@ fun HomeScreen() {
                     snackbarData = snackbarData,
 
                     shape = RoundedCornerShape(
-                        AppFloatingTokens.snackbarRadius
+                        tokens.snackbarRadius
                     ),
 
                     containerColor =
@@ -321,6 +318,8 @@ fun HomeScreen() {
                 },
 
                 onClear = {
+
+                    AppGlobalState.setSearchQuery("")
 
                     AppGlobalState.showMessage(
                         "Búsqueda limpiada"
@@ -376,15 +375,12 @@ fun HomeScreen() {
             val description = when (state.activePanel) {
 
                 AppPanel.Menu ->
-
                     "Has pulsado el botón del menú principal."
 
                 AppPanel.Login ->
-
                     "Has pulsado el botón de inicio de sesión."
 
                 AppPanel.Filter ->
-
                     "Has pulsado los filtros del proceso " +
                             currentProcess.label + "."
 
@@ -406,7 +402,47 @@ fun HomeScreen() {
 
                 text = {
 
-                    Text(description)
+                    Column(
+
+                        verticalArrangement =
+                            Arrangement.spacedBy(
+                                AppSpacing.md
+                            )
+
+                    ) {
+
+                        Text(
+
+                            text = description,
+
+                            style = typography.bodyMedium
+                        )
+
+                        // ==========================
+                        // GLOBAL THEME SELECTOR
+                        // ==========================
+
+                        if (
+                            state.activePanel == AppPanel.Menu
+                        ) {
+
+                            HorizontalDivider()
+
+                            AppThemeSelector(
+
+                                selectedMode =
+                                    state.themeMode,
+
+                                onModeSelected = { mode ->
+
+                                    AppGlobalState.setThemeMode(
+                                        mode = mode,
+                                        notify = false
+                                    )
+                                }
+                            )
+                        }
+                    }
                 },
 
                 confirmButton = {

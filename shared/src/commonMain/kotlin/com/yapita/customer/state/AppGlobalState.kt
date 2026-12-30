@@ -10,6 +10,11 @@ import kotlinx.coroutines.channels.BufferOverflow
 import com.yapita.customer.config.AppConfig
 import com.yapita.customer.config.AppProcess
 import com.yapita.designsystem.component.navigation.AppLanguageOption
+import com.yapita.designsystem.theme.AppThemeMode
+
+// ==========================================
+// PANELS
+// ==========================================
 
 enum class AppPanel {
 
@@ -19,6 +24,10 @@ enum class AppPanel {
     Filter
 }
 
+// ==========================================
+// GLOBAL UI STATE
+// ==========================================
+
 data class AppUiState(
 
     val language: AppLanguageOption =
@@ -26,9 +35,11 @@ data class AppUiState(
 
     val searchQuery: String = "",
 
-    val activePanel: AppPanel = AppPanel.None,
+    val activePanel: AppPanel =
+        AppPanel.None,
 
-    val activeProcess: AppProcess = AppProcess.Default,
+    val activeProcess: AppProcess =
+        AppProcess.Default,
 
     val isAuthenticated: Boolean = false,
 
@@ -41,8 +52,17 @@ data class AppUiState(
         AppConfig.DEFAULT_LONGITUDE,
 
     val zoom: Float =
-        AppConfig.DEFAULT_MAP_ZOOM
+        AppConfig.DEFAULT_MAP_ZOOM,
+
+    // GLOBAL THEME
+
+    val themeMode: AppThemeMode =
+        AppConfig.DEFAULT_THEME_MODE
 )
+
+// ==========================================
+// GLOBAL UI EVENTS
+// ==========================================
 
 sealed interface AppUiEvent {
 
@@ -50,6 +70,10 @@ sealed interface AppUiEvent {
         val message: String
     ) : AppUiEvent
 }
+
+// ==========================================
+// GLOBAL STATE CONTROLLER
+// ==========================================
 
 object AppGlobalState {
 
@@ -168,8 +192,8 @@ object AppGlobalState {
             }
         }
 
-        // Se muestra incluso si el botón
-        // ya estaba seleccionado.
+        // Mostrar feedback incluso cuando
+        // el proceso ya estaba seleccionado.
 
         showMessage(
             "${process.label}: ${process.description}"
@@ -229,9 +253,13 @@ object AppGlobalState {
     // ==========================================
 
     fun updateMapPosition(
+
         latitude: Double,
+
         longitude: Double,
+
         zoom: Float
+
     ) {
 
         _state.update {
@@ -245,5 +273,94 @@ object AppGlobalState {
                 zoom = zoom
             )
         }
+    }
+
+    // ==========================================
+    // GLOBAL THEME MANAGEMENT
+    // ==========================================
+
+    fun setThemeMode(
+        mode: AppThemeMode,
+        notify: Boolean = true
+    ) {
+
+        _state.update { current ->
+
+            current.copy(
+                themeMode = mode
+            )
+        }
+
+        if (notify) {
+
+            val message = when (mode) {
+
+                AppThemeMode.Light ->
+                    "Tema claro activado"
+
+                AppThemeMode.Dark ->
+                    "Tema oscuro activado"
+
+                AppThemeMode.System ->
+                    "Tema automático activado"
+            }
+
+            showMessage(message)
+        }
+    }
+
+    fun setDarkTheme(
+        notify: Boolean = true
+    ) {
+
+        setThemeMode(
+            mode = AppThemeMode.Dark,
+            notify = notify
+        )
+    }
+
+    fun setLightTheme(
+        notify: Boolean = true
+    ) {
+
+        setThemeMode(
+            mode = AppThemeMode.Light,
+            notify = notify
+        )
+    }
+
+    fun setSystemTheme(
+        notify: Boolean = true
+    ) {
+
+        setThemeMode(
+            mode = AppThemeMode.System,
+            notify = notify
+        )
+    }
+
+    fun toggleTheme(
+        currentlyDark: Boolean,
+        notify: Boolean = true
+    ) {
+
+        val nextMode = if (currentlyDark) {
+
+            AppThemeMode.Light
+
+        } else {
+
+            AppThemeMode.Dark
+        }
+
+        setThemeMode(
+            mode = nextMode,
+            notify = notify
+        )
+    }
+
+    fun getThemeMode(): AppThemeMode {
+
+        return _state.value.themeMode
     }
 }

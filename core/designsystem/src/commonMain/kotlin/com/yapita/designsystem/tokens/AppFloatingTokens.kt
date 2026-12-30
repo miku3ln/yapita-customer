@@ -71,4 +71,21 @@ object AppFloatingTokens {
 
     val snackbarHorizontalMargin = 16.dp
     val snackbarRadius = 16.dp
+    // ==========================================
+// LANGUAGE BUTTON
+// ==========================================
+
+    val languageContentSpacing = 5.dp
+
+    val languageOptionSpacing = 8.dp
+
+    val languageChevronSize = 16.dp
+
+// ==========================================
+// GLOBAL ICONS
+// ==========================================
+
+    val defaultIconSize = 24.dp
+
+    const val iconStrokeRatio = 0.065f
 }

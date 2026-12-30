@@ -1,14 +1,27 @@
 package com.yapita.customer.config
 
-import androidx.compose.ui.graphics.Color
-
 import com.yapita.designsystem.component.navigation.AppLanguageOption
+import com.yapita.designsystem.theme.AppThemeMode
 
 object AppConfig {
+
+    // ==========================================
+    // APPLICATION
+    // ==========================================
 
     const val APP_NAME = "Yapita"
 
     const val DEFAULT_LANGUAGE = "es"
+
+    // ==========================================
+    // THEME
+    // ==========================================
+
+    val DEFAULT_THEME_MODE = AppThemeMode.System
+
+    // ==========================================
+    // MAP
+    // ==========================================
 
     const val DEFAULT_LATITUDE = 0.2343
 
@@ -16,31 +29,36 @@ object AppConfig {
 
     const val DEFAULT_MAP_ZOOM = 14f
 
-    // FONDO TEMPORAL DEL MAPA
-
-    val mapPlaceholderColor = Color(0xFFF0F2F5)
-
-    val mapPlaceholderDarkColor = Color(0xFF1E293B)
-
-    // IDIOMAS DISPONIBLES
+    // ==========================================
+    // LANGUAGES
+    // ==========================================
 
     val languages = listOf(
 
         AppLanguageOption(
+
             code = "es",
+
             label = "Español",
+
             flag = "🇪🇨"
         ),
 
         AppLanguageOption(
+
             code = "ki",
+
             label = "Kichwa",
+
             flag = "🇪🇨"
         ),
 
         AppLanguageOption(
+
             code = "en",
+
             label = "English",
+
             flag = "🇺🇸"
         )
     )
