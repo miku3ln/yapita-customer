@@ -29,3 +29,8 @@ dependencyResolutionManagement {
 
 include(":androidApp")
 include(":shared")
+// ==========================================
+// CORE MODULES
+// ==========================================
+
+include(":core:designsystem")
